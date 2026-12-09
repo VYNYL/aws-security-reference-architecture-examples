@@ -402,7 +402,9 @@ Resources:
                   - logs:CreateLogGroup
                   - logs:CreateLogStream
                   - logs:PutLogEvents
-                Resource: !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${pInspectorOrgLambdaFunctionName}:log-stream:*
+                Resource:
+                  - !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${pInspectorOrgLambdaFunctionName}
+                  - !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${pInspectorOrgLambdaFunctionName}:log-stream:*
 
         - PolicyName: sra-inspector-org-policy-organizations
           PolicyDocument:

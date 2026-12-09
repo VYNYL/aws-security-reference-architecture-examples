@@ -416,7 +416,9 @@ Resources:
                   - logs:CreateLogGroup
                   - logs:CreateLogStream
                   - logs:PutLogEvents
-                Resource: !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${pGuardDutyOrgLambdaFunctionName}:log-stream:*
+                Resource:
+                  - !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${pGuardDutyOrgLambdaFunctionName}
+                  - !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${pGuardDutyOrgLambdaFunctionName}:log-stream:*
 
         - PolicyName: sra-guardduty-org-policy-organizations
           PolicyDocument:
