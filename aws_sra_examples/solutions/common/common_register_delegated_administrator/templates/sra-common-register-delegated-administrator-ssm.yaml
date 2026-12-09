@@ -192,7 +192,9 @@ Resources:
                   - logs:CreateLogGroup
                   - logs:CreateLogStream
                   - logs:PutLogEvents
-                Resource: !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${pRegisterDelegatedAdminLambdaFunctionName}:log-stream:*
+                Resource:
+                  - !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${pRegisterDelegatedAdminLambdaFunctionName}
+                  - !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${pRegisterDelegatedAdminLambdaFunctionName}:log-stream:*
 
         - PolicyName: sra-register-delegated-admin-policy-organizations
           PolicyDocument:
