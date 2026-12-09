@@ -9,7 +9,7 @@ log-group ARN itself (`...:log-group:<name>`), so a statement that only lists
 no sibling bare-group resource in the same `Resource` list.
 
 Usage: check_log_group_arns.py [root]   (default root: aws_sra_examples)
-Exit 0 when clean, 1 when any offender is found (printed as file:line).
+Exit 0 when clean, 1 when any offender is found (printed as file:line), 2 when no YAML was found to scan.
 """
 from __future__ import annotations
 
@@ -57,8 +57,12 @@ def check_file(path: Path) -> list[int]:
 
 def main(argv: list[str]) -> int:
     root = Path(argv[1] if len(argv) > 1 else "aws_sra_examples")
+    paths = sorted(root.rglob("*.yaml")) if root.is_dir() else []
+    if not paths:
+        print(f"no *.yaml files under {root!s} (run from the repo root or pass the templates directory)", file=sys.stderr)
+        return 2
     found = 0
-    for path in sorted(root.rglob("*.yaml")):
+    for path in paths:
         for lineno in check_file(path):
             print(f"{path}:{lineno}")
             found += 1
