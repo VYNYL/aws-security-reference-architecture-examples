@@ -9,7 +9,7 @@ for the SRA to deploy successfully against the **current AWS APIs**.
 > org-specific values (account IDs, regions, emails, which solutions to enable) go in the
 > **CloudFormation stack parameters**, never in this branch.
 
-First proven on the OCR org (June 2026). OCR runs the equivalent `ocr206-cloudtrail-fix` branch.
+First proven on the OCR org (June 2026). OCR runs this branch (`vynyl-sra-base`) directly.
 
 ---
 
@@ -21,8 +21,9 @@ First proven on the OCR org (June 2026). OCR runs the equivalent `ocr206-cloudtr
 | 2 | `solutions/guardduty/guardduty_org/lambda/src/guardduty.py` | `check_members` made **non-fatal** + **per-region client**; `CHECK_ACCT_MEMBER_RETRIES` 10→30 | Upstream waits only ~100s for GuardDuty member association. First-time org enablement of never-before-enabled accounts exceeds that → "Check members failure" → rollback. Org auto-enable enrolls lagging members in the background, so proceeding (with a warning) is safe. |
 | 3 | `easy_setup/templates/sra-easy-setup.yaml` | CodeBuild image `aws/codebuild/standard:5.0`→`7.0` | `standard:5.0`'s Python 3.9 is **EOL** and can't `pip install` recent boto3. `7.0` (Python 3.11/3.12) de-EOLs the builder and enables boto3 1.43.x. |
 | 4 | `solutions/cloudtrail/cloudtrail_org/layer/boto3/package.txt` | pin `boto3;1.43.24` (+ layer `Description`) | Refreshes the vendored boto3 layer for Amazon Inspector readiness (no stale-dependency findings). |
+| 5 | all 30 CloudFormation templates that grant `logs:*` on `log-group:<LG>:log-stream:*` (check: `python3 scripts/vynyl/check_log_group_arns.py`); `solutions/iam/iam_password_policy/templates/sra-iam-password-policy-main-ssm.yaml` `pSRASolutionVersion` `v1.2`→`v1.3` | add the bare `log-group:<LG>` ARN beside every `log-stream:*` resource; bump the password-policy solution version | From **2027-04-26** CloudWatch Logs authorizes `CreateLogGroup` against the log-group ARN, so stream-only grants stop working. Upstream has no fix yet. The version bump changes the `sra-iam-password-policy` StackSet `Description`; without it the StackSet keeps the same `TemplateURL` and member accounts never pick up the new template. |
 
-All four are **org-agnostic** (no account IDs / region pins). Confirm with:
+All five are **org-agnostic** (no account IDs / region pins). Confirm with:
 `git diff a00e4de vynyl-sra-base -- aws_sra_examples/`
 
 ---
