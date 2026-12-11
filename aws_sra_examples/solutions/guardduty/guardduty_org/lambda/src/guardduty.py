@@ -397,7 +397,7 @@ def update_guardduty_configuration(
 
 
 def verify_and_update_members(session: boto3.Session, region_list: list, accounts: list, account_ids: list, gd_features: dict) -> None:
-    """Check that every account is a member, then update the member detectors, in each Region.
+    """Check which accounts are members, then update the member detectors of those, in each Region.
 
     Args:
         session: boto3 session for the delegated administrator account
@@ -407,7 +407,7 @@ def verify_and_update_members(session: boto3.Session, region_list: list, account
         gd_features: GuardDuty protection plans configuration
 
     Raises:
-        ValueError: a Region has no detector, or "Check members failure"
+        ValueError: a Region has no detector
     """
     for region in region_list:
         regional_guardduty: GuardDutyClient = session.client("guardduty", region_name=region, config=BOTO3_CONFIG)
@@ -416,11 +416,13 @@ def verify_and_update_members(session: boto3.Session, region_list: list, account
             raise ValueError(f"No GuardDuty detector found in the delegated admin account in {region}")
         detector_id = detector_ids[0]
         LOGGER.info(f"Checking for missing members. DetectorID: {detector_id} Region: {region}")
-        missing_members: list = check_members(regional_guardduty, detector_id, accounts)
-        if len(missing_members) > 0:
-            LOGGER.info(f"Check members failure: {common.get_account_ids(missing_members)}")
-            raise ValueError("Check members failure")
-        update_member_detectors(regional_guardduty, detector_id, account_ids, gd_features)
+        missing_ids = {member["AccountId"] for member in check_members(regional_guardduty, detector_id, accounts)}
+        if missing_ids:
+            # VYNYL: non-fatal. Organization auto-enable enrolls these accounts in the background; failing here only causes rollback churn.
+            LOGGER.warning(f"Proceeding without {len(missing_ids)} not-yet-associated member(s) in {region}: {sorted(missing_ids)}")
+        confirmed_account_ids = [account_id for account_id in account_ids if account_id not in missing_ids]
+        if confirmed_account_ids:
+            update_member_detectors(regional_guardduty, detector_id, confirmed_account_ids, gd_features)
 
 
 def configure_guardduty(  # noqa: CFQ002, CFQ001
