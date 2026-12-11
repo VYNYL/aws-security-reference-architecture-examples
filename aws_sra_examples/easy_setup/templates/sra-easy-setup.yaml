@@ -2289,6 +2289,11 @@ Resources:
                 Action:
                   - cloudformation:DescribeStacks
                 Resource: "*"
+              - Effect: Allow
+                Action:
+                  - cloudformation:GetTemplateSummary
+                Resource:
+                  - !Sub "arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${pSRAStagingS3BucketStackName}/*"
         - PolicyName: "IAM-Access-Policy"
           PolicyDocument:
             Version: "2012-10-17"
@@ -2318,6 +2323,7 @@ Resources:
                   - lambda:DeleteFunction
                   - lambda:TagResource
                   - lambda:InvokeFunction
+                  - lambda:UpdateFunctionCode
                 Resource:
                   - !Sub "arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:sra*"
         - PolicyName: "s3-staging-bucket-access"
